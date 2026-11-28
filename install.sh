@@ -37,7 +37,7 @@ else
   tag="v${requested#v}"
 fi
 [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]] ||
-  fail "invalid version '$requested': use a release tag such as v2.27.0, or latest"
+  fail "invalid version '$requested': use a release tag (vX.Y.Z) or latest"
 version="${tag#v}"
 
 case "$RUNNER_OS" in

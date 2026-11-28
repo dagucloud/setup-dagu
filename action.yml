@@ -7,13 +7,13 @@ branding:
 
 inputs:
   version:
-    description: Dagu release to install, such as v2.27.0, or latest
+    description: Dagu release tag to install (vX.Y.Z), or latest
     required: false
     default: latest
 
 outputs:
   version:
-    description: The installed version, such as 2.27.0
+    description: The installed version, without the leading v
     value: ${{ steps.install.outputs.version }}
   path:
     description: The directory that holds the dagu binary
