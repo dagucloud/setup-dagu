@@ -58,8 +58,8 @@ Job runs need Dagu v2.28 or later. See [Job Runs](https://docs.dagu.sh/overview/
 
 ## Runners
 
-- **Linux**: x64, ARM64, x86, and ARM.
+- **Linux**: x64, ARM64, and ARM.
 - **macOS**: x64 and ARM64.
-- **Windows**: x64, ARM64, and x86.
+- **Windows**: x64 and ARM64.
 
 The action checks the download against the release's `checksums.txt`. A self-hosted runner keeps the binary in its tool cache, so each version is downloaded once per runner.

@@ -49,7 +49,6 @@ esac
 case "$RUNNER_ARCH" in
   X64) arch=amd64 ;;
   ARM64) arch=arm64 ;;
-  X86) arch=386 ;;
   ARM) arch=armv7 ;;
   *) fail "unsupported runner architecture: $RUNNER_ARCH" ;;
 esac
