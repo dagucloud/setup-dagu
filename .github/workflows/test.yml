@@ -87,14 +87,13 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - id: setup
-        uses: ./
-        continue-on-error: true
-        with:
-          version: v0.0.0
-
-      - name: Check that the install failed
-        if: steps.setup.outcome != 'failure'
+      # The output is captured so the expected error does not show as an
+      # annotation on a passing run.
+      - name: Check that an unknown version fails
+        shell: bash
         run: |
-          echo "::error::setup-dagu reported success for a version that does not exist"
-          exit 1
+          if out="$(INPUT_VERSION=v0.0.0 bash install.sh 2>&1)"; then
+            echo "::error::install.sh succeeded for a version that does not exist"
+            exit 1
+          fi
+          grep -q "Dagu v0.0.0" <<<"$out"
