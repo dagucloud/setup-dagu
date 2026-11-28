@@ -1,0 +1,94 @@
+name: Test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: shellcheck install.sh
+
+  install:
+    name: install (${{ matrix.os }}, ${{ matrix.version }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, ubuntu-24.04-arm, macos-latest, windows-latest]
+        # The bare version checks that the leading v is optional.
+        version: [latest, "2.26.0"]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - id: setup
+        uses: ./
+        with:
+          version: ${{ matrix.version }}
+
+      - name: Check the installed version
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REQUESTED: ${{ matrix.version }}
+          INSTALLED: ${{ steps.setup.outputs.version }}
+        run: |
+          test "$(dagu version)" = "$INSTALLED"
+          if [ "$REQUESTED" = latest ]; then
+            test "v$INSTALLED" = "$(gh release view --repo dagucloud/dagu --json tagName -q .tagName)"
+          else
+            test "$INSTALLED" = "${REQUESTED#v}"
+          fi
+
+      - name: Find dagu from PowerShell
+        shell: pwsh
+        run: dagu version
+
+      - name: Run a DAG
+        shell: bash
+        run: |
+          cat > hello.yaml <<'EOF'
+          steps:
+            - name: hello
+              command: echo hello
+          EOF
+          dagu start hello.yaml
+
+      # The second install of the same version takes the tool cache path.
+      - id: again
+        uses: ./
+        with:
+          version: ${{ matrix.version }}
+
+      - name: Check the second install
+        shell: bash
+        env:
+          FIRST: ${{ steps.setup.outputs.path }}
+          SECOND: ${{ steps.again.outputs.path }}
+        run: |
+          test "$FIRST" = "$SECOND"
+          dagu version
+
+  unknown-version:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - id: setup
+        uses: ./
+        continue-on-error: true
+        with:
+          version: v0.0.0
+
+      - name: Check that the install failed
+        if: steps.setup.outcome != 'failure'
+        run: |
+          echo "::error::setup-dagu reported success for a version that does not exist"
+          exit 1

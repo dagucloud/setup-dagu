@@ -1,0 +1,29 @@
+name: Setup Dagu
+description: Install a Dagu release on the runner and add dagu to PATH
+author: dagucloud
+branding:
+  icon: play
+  color: blue
+
+inputs:
+  version:
+    description: Dagu release to install, such as v2.27.0, or latest
+    required: false
+    default: latest
+
+outputs:
+  version:
+    description: The installed version, such as 2.27.0
+    value: ${{ steps.install.outputs.version }}
+  path:
+    description: The directory that holds the dagu binary
+    value: ${{ steps.install.outputs.path }}
+
+runs:
+  using: composite
+  steps:
+    - id: install
+      shell: bash
+      env:
+        INPUT_VERSION: ${{ inputs.version }}
+      run: bash "$GITHUB_ACTION_PATH/install.sh"
